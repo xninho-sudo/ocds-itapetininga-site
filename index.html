@@ -41,6 +41,25 @@
             .container-print { box-shadow: none !important; border: none !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
         }
     </style>
+    <!-- Mensalidades: nome, lancamentos e totais visiveis na mesma tela -->
+    <style>
+        @media screen and (min-width: 1100px) {
+            main:has(#tab-mensalidades:not(.hidden)) { max-width: none !important; padding: 6px 10px !important; }
+            #tab-mensalidades > :not([hidden]) ~ :not([hidden]) { margin-top: 6px !important; }
+            #tab-mensalidades > div:first-child { padding: 6px 12px !important; }
+            #tab-mensalidades .overflow-x-auto { overflow: auto !important; max-height: var(--altura-grade, 70vh); }
+            #tab-mensalidades table { table-layout: fixed; width: 100% !important; border-collapse: separate; border-spacing: 0; }
+            #tab-mensalidades th, #tab-mensalidades td { height: 15px !important; padding: 0 2px !important; font-size: 10.5px !important; line-height: 13px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #e2e8f0; }
+            #tab-mensalidades td * { font-size: 10px !important; line-height: 12px !important; }
+            #tab-mensalidades td button { display: block; height: 13px !important; padding: 0 !important; border-width: 0 !important; }
+            #tab-mensalidades tr > :first-child { width: 270px; min-width: 0 !important; padding-left: 8px !important; text-align: left; }
+            #tab-mensalidades tr > :not(:first-child):not(:last-child) { min-width: 0 !important; }
+            #tab-mensalidades tr > :last-child { width: 90px; min-width: 0 !important; padding-right: 8px !important; text-align: right; }
+            #tab-mensalidades thead th { position: sticky; top: 0; z-index: 3; height: 20px !important; background: #f1f5f9; }
+            #tab-mensalidades tfoot td { display: table-cell !important; position: sticky; bottom: 0; z-index: 3; height: 28px !important; background: #fef3c7; }
+            #tab-mensalidades tfoot td * { line-height: 11px !important; }
+        }
+    </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
@@ -2068,7 +2087,16 @@
                 `;
             }
             lucide.createIcons();
+            ajustarAlturaGradeMensalidades();
         }
+
+        function ajustarAlturaGradeMensalidades() {
+            const area = document.querySelector('#tab-mensalidades .overflow-x-auto');
+            if (!area || !area.offsetParent) return;
+            const topo = area.getBoundingClientRect().top + window.scrollY;
+            area.style.setProperty('--altura-grade', Math.max(240, window.innerHeight - topo - 4) + 'px');
+        }
+        window.addEventListener('resize', ajustarAlturaGradeMensalidades);
 
         function abrirModalMensalidade(nomeEnc, ano, mes) {
             const user = getUsuarioLogado();
